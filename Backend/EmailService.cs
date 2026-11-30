@@ -16,7 +16,10 @@ namespace thomasmack.dev.Backend
 
             var message = new MimeMessage();
 
-            message.From.Add(new MailboxAddress(name, from));
+            // Send from our own address and reply to the visitor: sending "From"
+            // the visitor's address fails their domain's SPF/DMARC.
+            message.From.Add(new MailboxAddress(_settings.Name, _settings.Email));
+            message.ReplyTo.Add(new MailboxAddress(name, from));
             message.To.Clear();
             message.To.Add(new MailboxAddress(_settings.Name, _settings.SendTo));
 
@@ -28,7 +31,9 @@ namespace thomasmack.dev.Backend
             await client.ConnectAsync(
                 _settings.Hostname,
                 _settings.Port,
-                MailKit.Security.SecureSocketOptions.SslOnConnect);
+                _settings.UseSsl
+                    ? MailKit.Security.SecureSocketOptions.SslOnConnect
+                    : MailKit.Security.SecureSocketOptions.StartTls);
             await client.AuthenticateAsync(_settings.Username, _settings.Password);
             await client.SendAsync(message);
             await client.DisconnectAsync(true);

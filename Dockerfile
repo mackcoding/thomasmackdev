@@ -12,9 +12,9 @@ WORKDIR /app
 
 COPY --from=build /app ./
 
-ENV ASPNETCORE_HTTP_PORTS=8080 \
+ENV ASPNETCORE_HTTP_PORTS="8080;9091" \
     ASPNETCORE_ENVIRONMENT=Production
-EXPOSE 8080
+EXPOSE 8080 9091
 
 # The .NET 8+ base images ship a non-root "app" user (uid 1654, $APP_UID).
 USER $APP_UID
